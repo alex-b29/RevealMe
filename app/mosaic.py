@@ -1,7 +1,10 @@
 import hashlib
 import random
+from io import BytesIO
 
 from PIL import Image, ImageDraw, ImageOps
+
+from app.storage import fetch_image_from_storage
 
 
 def get_participant_color(name: str) -> tuple[int, int, int]:
@@ -51,7 +54,7 @@ def build_mosaic_positions(
 
 
 def get_mosaic_image(
-    revealed_portraits: dict[int, dict],
+    revealed_portraits: dict[int, str],
     grid_cols: int,
     grid_rows: int,
 ) -> Image.Image:
@@ -79,10 +82,15 @@ def get_mosaic_image(
                 )
                 continue
 
-            entry = revealed_portraits[cell_id]
-            portrait = entry.get("portrait")
+            participant_name = revealed_portraits[cell_id]
+            image_bytes = fetch_image_from_storage(participant_name)
+            portrait = None
+
+            if image_bytes:
+                with Image.open(BytesIO(image_bytes)) as image:
+                    portrait = ImageOps.exif_transpose(image).convert("RGB")
+
             if portrait is not None:
-                portrait = ImageOps.exif_transpose(portrait)
                 portrait = ImageOps.fit(
                     portrait,
                     (tile_w, tile_h),
@@ -92,7 +100,7 @@ def get_mosaic_image(
             else:
                 draw.rectangle(
                     (x0, y0, x1 - 1, y1 - 1),
-                    fill=get_participant_color(entry["name"]),
+                    fill=get_participant_color(participant_name),
                 )
 
     return canvas

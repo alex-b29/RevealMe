@@ -1,7 +1,6 @@
 from io import BytesIO
 
 import streamlit as st
-from PIL import Image, ImageOps
 
 from app.mosaic import (
     build_mosaic_positions,
@@ -80,22 +79,14 @@ def apply_progression(progression: dict) -> None:
     st.session_state.completed = st.session_state.current_index >= len(ORDERED_PARTICIPANTS)
     st.session_state.mosaic_positions = mosaic_positions
 
-    revealed_portraits: dict[int, dict] = {}
+    revealed_portraits: dict[int, str] = {}
 
     if len(mosaic_positions) == len(ORDERED_PARTICIPANTS):
         for index in range(st.session_state.current_index):
             if index >= len(ORDERED_PARTICIPANTS):
                 break
             cell_id = mosaic_positions[index]
-            participant_name = ORDERED_PARTICIPANTS[index]
-            image_bytes = fetch_image_from_storage(participant_name)
-            portrait = None
-            if image_bytes:
-                portrait = ImageOps.exif_transpose(Image.open(BytesIO(image_bytes))).convert("RGB")
-            revealed_portraits[cell_id] = {
-                "name": participant_name,
-                "portrait": portrait,
-            }
+            revealed_portraits[cell_id] = ORDERED_PARTICIPANTS[index]
 
     st.session_state.revealed_portraits = revealed_portraits
 
