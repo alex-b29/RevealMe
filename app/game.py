@@ -134,29 +134,20 @@ def render_game_page(is_main_user: bool = True) -> None:
         st.stop()
 
     revealed_items = tuple(sorted(st.session_state.revealed_portraits.items()))
-    st.image(
-        get_mosaic_image_bytes(revealed_items, GRID_COLS, GRID_ROWS),
-        width="stretch",
-    )
+    mosaic_placeholder = st.empty()
 
     contact_message = st.session_state.pop("contact_message", None)
     if contact_message:
         st.success(contact_message)
 
     if st.session_state.completed:
-        st.balloons()
-
-        if is_main_user:
-            st.markdown(f"## 🎂 Bon anniversaire, {capitalize_name(GAME_CONFIG['name'])} !")
-            if st.button("Rejouer"):
-                reset_game()
-                st.rerun()
-        else:
-            st.markdown("## 🎂 Le jeu est terminé")
-
-        st.stop()
+        render_completed_state(is_main_user, revealed_items, mosaic_placeholder)
 
     if not is_main_user:
+        mosaic_placeholder.image(
+            get_mosaic_image_bytes(revealed_items, GRID_COLS, GRID_ROWS),
+            width="stretch",
+        )
         progress = st.session_state.current_index / len(ORDERED_PARTICIPANTS)
         st.progress(progress)
         st.caption(
@@ -195,7 +186,38 @@ def render_game_page(is_main_user: bool = True) -> None:
 
             save_and_apply_progression(progression)
             st.session_state.contact_message = contact_message
-            st.rerun()
+            st.success(contact_message)
         else:
             st.session_state.pop("contact_message", None)
             st.warning("Ce n'est pas cette personne. Essaie encore !")
+
+    revealed_items = tuple(sorted(st.session_state.revealed_portraits.items()))
+    mosaic_placeholder.image(
+        get_mosaic_image_bytes(revealed_items, GRID_COLS, GRID_ROWS),
+        width="stretch",
+    )
+
+    if st.session_state.completed:
+        render_completed_state(is_main_user, revealed_items, mosaic_placeholder)
+
+
+def render_completed_state(
+    is_main_user: bool,
+    revealed_items: tuple[tuple[int, str], ...],
+    mosaic_placeholder,
+) -> None:
+    mosaic_placeholder.image(
+        get_mosaic_image_bytes(revealed_items, GRID_COLS, GRID_ROWS),
+        width="stretch",
+    )
+    st.balloons()
+
+    if is_main_user:
+        st.markdown(f"## 🎂 Bon anniversaire, {capitalize_name(GAME_CONFIG['name'])} !")
+        if st.button("Rejouer"):
+            reset_game()
+            st.rerun()
+    else:
+        st.markdown("## 🎂 Le jeu est terminé")
+
+    st.stop()
