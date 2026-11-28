@@ -170,7 +170,7 @@ def render_game_page(is_main_user: bool = True) -> None:
         st.subheader(f"Personne {st.session_state.current_index + 1} / {len(ORDERED_PARTICIPANTS)}")
         answer = st.text_input(
             "Prénom de la personne",
-            key=f"answer_{st.session_state.current_index}",
+            key="quiz_answer",
         )
         submitted = st.form_submit_button("Valider")
 
