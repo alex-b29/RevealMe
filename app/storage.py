@@ -44,7 +44,7 @@ def save_game_config(game_config: dict) -> bool:
         raise RuntimeError("Impossible de sauvegarder game_config.json dans le bucket S3") from e
 
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=600, max_entries=24)
 def fetch_image_from_storage(name: str) -> bytes | None:
     """Return an image from private Supabase S3 storage, or None if misconfigured."""
     endpoint = st.secrets.get("S3_ENDPOINT", "")
