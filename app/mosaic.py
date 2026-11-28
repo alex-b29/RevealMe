@@ -2,6 +2,7 @@ import hashlib
 import random
 from io import BytesIO
 
+import streamlit as st
 from PIL import Image, ImageDraw, ImageOps
 
 from app.storage import fetch_image_from_storage
@@ -104,3 +105,16 @@ def get_mosaic_image(
                 )
 
     return canvas
+
+
+@st.cache_data(ttl=600, max_entries=12)
+def get_mosaic_image_bytes(
+    revealed_portraits_items: tuple[tuple[int, str], ...],
+    grid_cols: int,
+    grid_rows: int,
+) -> bytes:
+    """Render and cache the mosaic as a small, browser-ready PNG payload."""
+    image = get_mosaic_image(dict(revealed_portraits_items), grid_cols, grid_rows)
+    output = BytesIO()
+    image.save(output, format="PNG", optimize=True)
+    return output.getvalue()

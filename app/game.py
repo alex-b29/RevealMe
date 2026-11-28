@@ -5,7 +5,7 @@ import streamlit as st
 from app.mosaic import (
     build_mosaic_positions,
     get_mosaic_dimensions,
-    get_mosaic_image,
+    get_mosaic_image_bytes,
 )
 from app.utils import capitalize_name, normalize
 from app.storage import (
@@ -119,7 +119,8 @@ def render_game_page(is_main_user: bool = True) -> None:
             st.rerun()
 
     if not st.session_state.started:
-        st.image(get_mosaic_image({}, GRID_COLS, GRID_ROWS), width="stretch")
+        mosaic_bytes = get_mosaic_image_bytes((), GRID_COLS, GRID_ROWS)
+        st.image(mosaic_bytes, width="stretch")
 
         if is_main_user:
             if st.button("Démarrer le jeu"):
@@ -132,8 +133,9 @@ def render_game_page(is_main_user: bool = True) -> None:
 
         st.stop()
 
+    revealed_items = tuple(sorted(st.session_state.revealed_portraits.items()))
     st.image(
-        get_mosaic_image(st.session_state.revealed_portraits, GRID_COLS, GRID_ROWS),
+        get_mosaic_image_bytes(revealed_items, GRID_COLS, GRID_ROWS),
         width="stretch",
     )
 
@@ -164,7 +166,7 @@ def render_game_page(is_main_user: bool = True) -> None:
 
     current_name = ORDERED_PARTICIPANTS[st.session_state.current_index]
 
-    with st.form("quiz_form"):
+    with st.form("quiz_form", clear_on_submit=True):
         st.subheader(f"Personne {st.session_state.current_index + 1} / {len(ORDERED_PARTICIPANTS)}")
         answer = st.text_input(
             "Prénom de la personne",
