@@ -151,6 +151,9 @@ def render_game_page(is_main_user: bool = True) -> None:
             if st.button("Rejouer"):
                 reset_game()
                 st.rerun()
+            gift_sentence = GAME_CONFIG.get("gift_sentence")
+            if gift_sentence:
+                st.markdown(f"### {gift_sentence}")
         else:
             st.markdown("## 🎂 Le jeu est terminé")
 
