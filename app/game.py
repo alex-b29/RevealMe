@@ -12,6 +12,7 @@ from app.storage import (
     fetch_image_from_storage,
     save_game_config,
     load_game_config,
+    refresh_game_config,
 )
 
 GAME_CONFIG = load_game_config()
@@ -115,7 +116,7 @@ def render_game_page(is_main_user: bool = True) -> None:
     if not is_main_user:
         st.info("Mode administration : vous consultez la progression, sans pouvoir saisir de réponse.")
         if st.button("Actualiser"):
-            apply_progression(load_game_config()["progression"])
+            apply_progression(refresh_game_config()["progression"])
             st.rerun()
 
     if not st.session_state.started:

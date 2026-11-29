@@ -15,8 +15,9 @@ def get_s3_client():
     )
 
 
-def load_game_config() -> dict | None:
-    """Fetch game_config.json from the configured Supabase bucket."""
+@st.cache_data(ttl=600, max_entries=1)
+def load_game_config() -> dict:
+    """Fetch and cache game_config.json from the configured Supabase bucket."""
     try:
         client = get_s3_client()
         response = client.get_object(
@@ -26,6 +27,12 @@ def load_game_config() -> dict | None:
         return json.loads(response["Body"].read().decode("utf-8"))
     except Exception as e:
         raise RuntimeError("game_config.json est introuvable dans le bucket S3") from e
+
+
+def refresh_game_config() -> dict:
+    """Invalidate the cached configuration, then fetch it again immediately."""
+    load_game_config.clear()
+    return load_game_config()
 
 
 def save_game_config(game_config: dict) -> bool:
@@ -39,6 +46,7 @@ def save_game_config(game_config: dict) -> bool:
             Body=content,
             ContentType="application/json",
         )
+        load_game_config.clear()
         return True
     except Exception as e:
         raise RuntimeError("Impossible de sauvegarder game_config.json dans le bucket S3") from e
