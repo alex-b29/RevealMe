@@ -149,12 +149,12 @@ def render_game_page(is_main_user: bool = True) -> None:
 
         if is_main_user:
             st.markdown(f"## 🎂 Bon anniversaire, {capitalize_name(GAME_CONFIG['name'])} !")
-            if st.button("Rejouer"):
-                reset_game()
-                st.rerun()
             gift_sentence = GAME_CONFIG.get("gift_sentence")
             if gift_sentence:
                 st.markdown(f"### {gift_sentence}")
+            if st.button("Rejouer"):
+                reset_game()
+                st.rerun()
         else:
             st.markdown("## 🎂 Le jeu est terminé")
 
