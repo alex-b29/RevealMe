@@ -107,7 +107,7 @@ def get_mosaic_image(
     return canvas
 
 
-@st.cache_data(ttl=600, max_entries=4)
+@st.cache_data(ttl=600, max_entries=1)
 def get_mosaic_image_bytes(
     revealed_portraits_items: tuple[tuple[int, str], ...],
     grid_cols: int,
